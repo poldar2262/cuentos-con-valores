@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Scissors,
   Download,
@@ -21,28 +21,23 @@ interface BelenRecortableSectionProps {
 export const BelenRecortableSection: React.FC<BelenRecortableSectionProps> = () => {
   const [isViewerOpen, setIsViewerOpen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
-  const [drivePdfUrl, setDrivePdfUrl] = useState<string>('');
 
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem('belen_drive_pdf_url');
-      if (saved) setDrivePdfUrl(saved);
-    } catch {
-      // ignore storage errors
-    }
-  }, []);
+  // Get custom drive link if saved by admin
+  const [drivePdfUrl] = useState<string>(() => {
+    return localStorage.getItem('belen_drive_pdf_url') || '';
+  });
 
   const handleDownload = () => {
     const link = document.createElement('a');
-    link.href = '/assets/belen_recortable.webp';
-    link.download = 'belen-recortable-cuentos-con-valores.webp';
+    link.href = '/assets/belen_recortable.jpg';
+    link.download = 'belen-recortable-cuentos-con-valores.jpg';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   };
 
   const handleCopyShare = () => {
-    const url = `${window.location.origin}/belen-recortable`;
+    const url = `${window.location.origin}${window.location.pathname}#belen-recortable`;
     navigator.clipboard.writeText(url).then(() => {
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 2500);
@@ -85,7 +80,7 @@ export const BelenRecortableSection: React.FC<BelenRecortableSectionProps> = () 
           </div>
 
           <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 font-display tracking-tight">
-            ¿Cómo descargar y montar el Belén recortable en casa o en clase?
+            ⭐ Belén Recortable para Niños
           </h2>
           <p className="mt-3 text-slate-600 text-sm sm:text-base leading-relaxed">
             Recorta, dobla y pega para que los más pequeños monten su propio pesebre en 3D.
@@ -98,37 +93,33 @@ export const BelenRecortableSection: React.FC<BelenRecortableSectionProps> = () 
           {/* Left / Center: Interactive Preview & Actions (7 cols) */}
           <div className="lg:col-span-7 flex flex-col gap-4">
             <div className="bg-white rounded-3xl p-4 sm:p-5 border-2 border-amber-200 shadow-md relative group">
-              {/* Image Preview with Accessible Button Trigger */}
-              <button
-                type="button"
+              {/* Image Preview with Zoom Overlay */}
+              <div
                 onClick={() => setIsViewerOpen(true)}
-                className="w-full relative rounded-2xl overflow-hidden bg-slate-100 cursor-pointer aspect-[16/11] border border-amber-100 flex items-center justify-center group-hover:shadow-inner transition-all"
+                className="relative rounded-2xl overflow-hidden bg-slate-100 cursor-pointer aspect-[16/11] border border-amber-100 flex items-center justify-center group-hover:shadow-inner transition-all"
                 title="Haz clic para ver la lámina en grande"
-                aria-label="Ampliar lámina del Belén Recortable para niños"
               >
                 <img
-                  src="/assets/belen_recortable.webp"
-                  alt="Ilustración infantil del Belén recortable para niños con 16 figuras y portal para imprimir"
-                  width={1024}
-                  height={571}
+                  src="/assets/belen_recortable.jpg"
+                  alt="Lámina completa del Belén Recortable para niños con figuras y portal"
                   className="w-full h-full object-contain filter contrast-105 group-hover:scale-102 transition-transform duration-300"
                   loading="lazy"
                 />
 
                 {/* Hover overlay hint */}
-                <span className="absolute inset-0 bg-slate-900/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 text-white font-bold text-sm backdrop-blur-2xs">
-                  <span className="px-4 py-2 rounded-xl bg-slate-900/80 shadow-lg flex items-center gap-2">
+                <div className="absolute inset-0 bg-slate-900/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 text-white font-bold text-sm backdrop-blur-2xs">
+                  <div className="px-4 py-2 rounded-xl bg-slate-900/80 shadow-lg flex items-center gap-2">
                     <Eye className="w-4 h-4 text-amber-300" />
                     <span>Ver en grande / pantalla completa</span>
-                  </span>
-                </span>
+                  </div>
+                </div>
 
                 {/* Corner Badge */}
-                <span className="absolute top-3 left-3 bg-amber-500 text-white text-xs font-black px-3 py-1 rounded-full shadow-xs flex items-center gap-1.5">
+                <div className="absolute top-3 left-3 bg-amber-500 text-white text-xs font-black px-3 py-1 rounded-full shadow-xs flex items-center gap-1.5">
                   <Scissors className="w-3.5 h-3.5" />
                   <span>Lámina A4</span>
-                </span>
-              </button>
+                </div>
+              </div>
 
               {/* Action Buttons Bar */}
               <div className="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
@@ -322,7 +313,7 @@ export const BelenRecortableSection: React.FC<BelenRecortableSectionProps> = () 
             {/* Modal Image Body */}
             <div className="p-4 overflow-auto flex-1 flex items-center justify-center bg-slate-900/5">
               <img
-                src="/assets/belen_recortable.webp"
+                src="/assets/belen_recortable.jpg"
                 alt="Belén recortable en alta resolución con figuras y portal"
                 className="max-w-full max-h-[75vh] object-contain rounded-xl shadow-md border border-slate-200"
               />
@@ -350,7 +341,7 @@ export const BelenRecortableSection: React.FC<BelenRecortableSectionProps> = () 
       <div className="hidden print-only fixed inset-0 bg-white p-4 z-[9999]">
         <div className="w-full h-full flex flex-col items-center justify-center text-center">
           <img
-            src="/assets/belen_recortable.webp"
+            src="/assets/belen_recortable.jpg"
             alt="Lámina para recortar Belén infantil"
             className="w-full h-full object-contain max-h-[96vh]"
           />

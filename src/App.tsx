@@ -1,120 +1,308 @@
-import {useState} from 'react';
-import {Phone} from 'lucide-react';
-import {CalendlyWidget} from './components/CalendlyWidget';
-import {CallSummaryCardSection} from './components/CallSummaryCardSection';
-import {ContactSection} from './components/ContactSection';
-import {FaqSection} from './components/FaqSection';
-import {Footer} from './components/Footer';
-import {HeroSection} from './components/HeroSection';
-import {LegalPage, type LegalDocType} from './components/LegalPage';
-import {LiveDemosSection} from './components/LiveDemosSection';
-import {Navbar} from './components/Navbar';
-import {PricingSection} from './components/PricingSection';
-import {ServicesSection} from './components/ServicesSection';
-import {TargetSectorsSection} from './components/TargetSectorsSection';
-import {WorkflowSection} from './components/WorkflowSection';
-import type {ServiceInterest} from './config/siteConfig';
+import React, { useState, useMemo } from 'react';
+import { Header } from './components/Header';
+import { Hero } from './components/Hero';
+import { StoryCard } from './components/StoryCard';
+import { DownloadsSection } from './components/DownloadsSection';
+import { BelenRecortableSection } from './components/BelenRecortableSection';
+import { ValuesGuideSection } from './components/ValuesGuideSection';
+import { PrayersSection } from './components/PrayersSection';
+import { StoryReaderModal } from './components/StoryReaderModal';
+import { ColoringStudioModal } from './components/ColoringStudioModal';
+import { ContactModal } from './components/ContactModal';
+import { ManualModal } from './components/ManualModal';
+import { AdminModal } from './components/AdminModal';
+import { StoryChatbotModal } from './components/StoryChatbotModal';
+import { StoryChatbotLauncher } from './components/StoryChatbotLauncher';
+import { Footer } from './components/Footer';
+import { STORIES } from './data/stories';
+import { Story, ValueCategory } from './types';
+import { BookOpen, Sparkles, Filter, Smile } from 'lucide-react';
+
+const ALL_CATEGORIES: ValueCategory[] = [
+  'Todos',
+  'Honestidad',
+  'Valentía',
+  'Empatía',
+  'Generosidad',
+  'Paciencia',
+  'Cooperación',
+  'Amistad',
+];
 
 export default function App() {
-  const [selectedService, setSelectedService] =
-    useState<ServiceInterest>('Pack completo');
-  const [activeLegalDoc, setActiveLegalDoc] = useState<LegalDocType | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<ValueCategory>('Todos');
+  const [searchQuery, setSearchQuery] = useState<string>('');
 
-  const scrollToSection = (id: string) => {
-    if (activeLegalDoc !== null) {
-      setActiveLegalDoc(null);
-      window.setTimeout(() => {
-        const el = document.getElementById(id);
-        if (el) el.scrollIntoView({behavior: 'smooth'});
-      }, 40);
-      return;
+  // Stories list state with local storage persistence for admin additions
+  const [storiesList, setStoriesList] = useState<Story[]>(() => {
+    try {
+      const saved = localStorage.getItem('cuentos_custom_list');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          // Clean out placeholder demo links from earlier testing versions if present
+          const cleaned = parsed.map((item: Story) => {
+            let updated = { ...item };
+            if (updated.pdfUrl && updated.pdfUrl.includes('_demo/view')) {
+              updated.pdfUrl = '';
+            }
+            if (updated.coloringPdfUrl && updated.coloringPdfUrl.includes('_demo/view')) {
+              updated.coloringPdfUrl = '';
+            }
+            return updated;
+          });
+          localStorage.setItem('cuentos_custom_list', JSON.stringify(cleaned));
+          return cleaned;
+        }
+      }
+    } catch (e) {
+      console.error(e);
     }
+    return STORIES;
+  });
 
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({behavior: 'smooth'});
+  // Modals state
+  const [readingStory, setReadingStory] = useState<Story | null>(null);
+  const [coloringStory, setColoringStory] = useState<Story | null>(null);
+  const [isContactOpen, setIsContactOpen] = useState<boolean>(false);
+  const [isManualOpen, setIsManualOpen] = useState<boolean>(false);
+  const [isAdminOpen, setIsAdminOpen] = useState<boolean>(false);
+  const [isChatbotOpen, setIsChatbotOpen] = useState<boolean>(false);
+
+  const handleAddStory = (newStory: Story) => {
+    const updated = [newStory, ...storiesList];
+    setStoriesList(updated);
+    try {
+      localStorage.setItem('cuentos_custom_list', JSON.stringify(updated));
+    } catch (e) {
+      console.error(e);
     }
   };
 
-  const handleRequestService = (service: ServiceInterest) => {
-    setSelectedService(service);
-    scrollToSection('contacto');
+  const handleUpdateStory = (updatedStory: Story) => {
+    const updated = storiesList.map((s) => (s.id === updatedStory.id ? updatedStory : s));
+    setStoriesList(updated);
+    try {
+      localStorage.setItem('cuentos_custom_list', JSON.stringify(updated));
+    } catch (e) {
+      console.error(e);
+    }
   };
 
-  const openLegalDoc = (doc: LegalDocType) => {
-    setActiveLegalDoc(doc);
-    window.scrollTo({top: 0, behavior: 'smooth'});
+  const handleDeleteStory = (storyId: string) => {
+    const updated = storiesList.filter((s) => s.id !== storyId);
+    setStoriesList(updated);
+    try {
+      localStorage.setItem('cuentos_custom_list', JSON.stringify(updated));
+    } catch (e) {
+      console.error(e);
+    }
   };
+
+  // Filtered stories
+  const filteredStories = useMemo(() => {
+    return storiesList.filter((story) => {
+      // Category match
+      const matchesCategory =
+        selectedCategory === 'Todos' ||
+        story.value.toLowerCase() === selectedCategory.toLowerCase();
+
+      // Search match
+      const query = searchQuery.trim().toLowerCase();
+      const matchesSearch =
+        !query ||
+        story.title.toLowerCase().includes(query) ||
+        story.value.toLowerCase().includes(query) ||
+        story.summary.toLowerCase().includes(query) ||
+        story.coloringSheet.characterName.toLowerCase().includes(query);
+
+      return matchesCategory && matchesSearch;
+    });
+  }, [storiesList, selectedCategory, searchQuery]);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
-      <Navbar
-        onNavigateContact={() => scrollToSection('contacto')}
-        onNavigateHome={() => {
-          setActiveLegalDoc(null);
-          window.scrollTo({top: 0, behavior: 'smooth'});
-        }}
-        onNavigateAnchor={scrollToSection}
+    <div className="min-h-screen flex flex-col bg-amber-50/40 text-slate-800 font-sans">
+      {/* Top Navigation */}
+      <Header
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        onOpenContact={() => setIsContactOpen(true)}
+        onOpenManual={() => setIsManualOpen(true)}
+        onOpenAdmin={() => setIsAdminOpen(true)}
+        onOpenChatbot={() => setIsChatbotOpen(true)}
       />
 
-      <main>
-        {activeLegalDoc ? (
-          <LegalPage
-            docType={activeLegalDoc}
-            onBack={() => {
-              setActiveLegalDoc(null);
-              window.scrollTo({top: 0, behavior: 'smooth'});
-            }}
-          />
-        ) : (
-          <>
-            <HeroSection
-              onScrollToWhatsAppDemo={() => scrollToSection('demo-whatsapp')}
-            />
+      {/* Main Content Area */}
+      <main className="flex-1">
+        {/* Hero Banner with Title, Intro and Filter Pills */}
+        <Hero
+          selectedCategory={selectedCategory}
+          onSelectCategory={setSelectedCategory}
+          categories={ALL_CATEGORIES}
+          totalStories={filteredStories.length}
+          onOpenChatbot={() => setIsChatbotOpen(true)}
+        />
 
-            <ServicesSection
-              onSelectDemo={() => scrollToSection('demos')}
-              onRequestService={handleRequestService}
-            />
+        {/* Stories Section Grid */}
+        <section id="cuentos" className="py-10 sm:py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-8">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="p-1.5 rounded-xl bg-amber-400 text-amber-950">
+                  <BookOpen className="w-5 h-5" />
+                </span>
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+                  {selectedCategory === 'Todos'
+                    ? 'Colección de Cuentos Infantiles'
+                    : `Cuentos de ${selectedCategory}`}
+                </h2>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                Escucha el audiocuento en el reproductor o abre el libro para leer en familia
+              </p>
+            </div>
 
-            <TargetSectorsSection />
+            {/* Active filter badge / reset */}
+            {(selectedCategory !== 'Todos' || searchQuery) && (
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold text-slate-500">
+                  Filtro activo: {selectedCategory !== 'Todos' ? selectedCategory : ''}{' '}
+                  {searchQuery ? `"${searchQuery}"` : ''}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedCategory('Todos');
+                    setSearchQuery('');
+                  }}
+                  className="text-xs font-bold text-amber-600 hover:text-amber-800 underline cursor-pointer"
+                >
+                  Ver todos
+                </button>
+              </div>
+            )}
+          </div>
 
-            <LiveDemosSection />
+          {/* Cards Grid */}
+          {filteredStories.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+              {filteredStories.map((story) => (
+                <StoryCard
+                  key={story.id}
+                  story={story}
+                  onOpenReader={(s) => setReadingStory(s)}
+                  onOpenColoring={(s) => setColoringStory(s)}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-16 px-4 bg-white rounded-3xl border-2 border-dashed border-amber-300 max-w-xl mx-auto">
+              <div className="w-16 h-16 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-4">
+                <Smile className="w-8 h-8" />
+              </div>
+              <h3 className="font-display text-xl font-bold text-slate-800">
+                No encontramos ningún cuento con ese término
+              </h3>
+              <p className="text-sm text-slate-500 mt-1">
+                Prueba buscando otro valor como &quot;Honestidad&quot;, &quot;Valentía&quot; o borra el filtro.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCategory('Todos');
+                  setSearchQuery('');
+                }}
+                className="mt-5 px-5 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-xs transition-colors cursor-pointer"
+              >
+                Mostrar todos los cuentos
+              </button>
+            </div>
+          )}
+        </section>
 
-            <CallSummaryCardSection />
+        {/* Section of Direct Downloads (Coloring sheets and printable PDFs) */}
+        <DownloadsSection
+          stories={storiesList}
+          onOpenColoring={(s) => setColoringStory(s)}
+        />
 
-            <WorkflowSection />
+        {/* Belén Recortable Navideño (Craft activity for children & families) */}
+        <BelenRecortableSection
+          onOpenColoringStory={(storyId) => {
+            const found = storiesList.find((s) => s.id === storyId);
+            if (found) setColoringStory(found);
+          }}
+        />
 
-            <PricingSection onSelectPlan={handleRequestService} />
+        {/* Dedicated Section for Children's Prayers & Moments of Family Calm */}
+        <PrayersSection />
 
-            <FaqSection />
-
-            <CalendlyWidget />
-
-            <ContactSection
-              selectedService={selectedService}
-              onOpenPrivacy={() => openLegalDoc('privacy')}
-            />
-          </>
-        )}
+        {/* Guide of values and virtues for parents and teachers */}
+        <ValuesGuideSection />
       </main>
 
+      {/* Footer */}
       <Footer
-        onOpenPrivacy={() => openLegalDoc('privacy')}
-        onOpenLegal={() => openLegalDoc('legal')}
-        onNavigateAnchor={scrollToSection}
+        onOpenContact={() => setIsContactOpen(true)}
+        onOpenManual={() => setIsManualOpen(true)}
+        onOpenAdmin={() => setIsAdminOpen(true)}
+        onOpenChatbot={() => setIsChatbotOpen(true)}
       />
 
-      {!activeLegalDoc && (
-        <button
-          type="button"
-          onClick={() => scrollToSection('demo-voz-claudia')}
-          className="fixed right-4 bottom-4 z-30 inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-md whitespace-nowrap transition-colors duration-150 hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 sm:right-6 sm:bottom-6 cursor-pointer"
-        >
-          <Phone className="h-4 w-4" aria-hidden="true" />
-          <span>Hablar con Claudia</span>
-        </button>
+      {/* Interactive Story Reader Modal */}
+      {readingStory && (
+        <StoryReaderModal
+          story={readingStory}
+          onClose={() => setReadingStory(null)}
+          onOpenColoring={(s) => {
+            setReadingStory(null);
+            setColoringStory(s);
+          }}
+        />
       )}
+
+      {/* Interactive Coloring Studio & Printable PDF Modal */}
+      {coloringStory && (
+        <ColoringStudioModal
+          story={coloringStory}
+          onClose={() => setColoringStory(null)}
+        />
+      )}
+
+      {/* Contact / Suggestion Modal */}
+      <ContactModal
+        isOpen={isContactOpen}
+        onClose={() => setIsContactOpen(false)}
+      />
+
+      {/* Complete User Manual Modal */}
+      <ManualModal
+        isOpen={isManualOpen}
+        onClose={() => setIsManualOpen(false)}
+        onOpenChatbot={() => {
+          setIsManualOpen(false);
+          setIsChatbotOpen(true);
+        }}
+      />
+
+      {/* Private Admin Panel Modal */}
+      <AdminModal
+        isOpen={isAdminOpen}
+        onClose={() => setIsAdminOpen(false)}
+        stories={storiesList}
+        onAddStory={handleAddStory}
+        onUpdateStory={handleUpdateStory}
+        onDeleteStory={handleDeleteStory}
+      />
+
+      {/* Floating Magic Launcher for AI Story Chatbot */}
+      <StoryChatbotLauncher onClick={() => setIsChatbotOpen(true)} />
+
+      {/* Interactive AI Story Chatbot Modal */}
+      <StoryChatbotModal
+        isOpen={isChatbotOpen}
+        onClose={() => setIsChatbotOpen(false)}
+      />
     </div>
   );
 }

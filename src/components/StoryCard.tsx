@@ -1,19 +1,21 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import { BookOpen, Palette, Clock, Users, Heart } from 'lucide-react';
 import { Story } from '../types';
 import { AudioPlayer } from './AudioPlayer';
-import { getStoryUrl, getValueUrl } from '../data/seoRoutes';
 
 interface StoryCardProps {
   story: Story;
+  onOpenReader: (story: Story) => void;
   onOpenColoring: (story: Story) => void;
 }
 
-export const StoryCard: React.FC<StoryCardProps> = ({ story, onOpenColoring }) => {
+export const StoryCard: React.FC<StoryCardProps> = ({
+  story,
+  onOpenReader,
+  onOpenColoring,
+}) => {
+  // Combine page texts for the text-to-speech fallback
   const fullText = story.pages.map((p) => p.text).join(' ');
-  const storyHref = getStoryUrl(story.id);
-  const valueHref = getValueUrl(story.value === 'Todos' ? 'honestidad' : story.value);
 
   return (
     <article
@@ -23,30 +25,21 @@ export const StoryCard: React.FC<StoryCardProps> = ({ story, onOpenColoring }) =
       <div>
         {/* Story Illustration Header */}
         <div className="relative aspect-4/3 w-full overflow-hidden bg-amber-50">
-          <Link
-            to={storyHref}
-            className="block w-full h-full"
-            aria-label={`Leer el cuento completo ${story.title}`}
-          >
-            <img
-              src={story.coverImage}
-              alt={`Ilustración infantil sobre la ${story.value.toLowerCase()} en el cuento ${story.title}`}
-              width={800}
-              height={600}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-              loading="lazy"
-            />
-          </Link>
+          <img
+            src={story.coverImage}
+            alt={`Ilustración del cuento ${story.title}`}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            loading="lazy"
+          />
 
           {/* Value Badge Top Left */}
           <div className="absolute top-3.5 left-3.5 flex flex-wrap gap-2">
-            <Link
-              to={valueHref}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold shadow-xs border ${story.valueBadgeBg} ${story.valueBadgeColor} ${story.valueBorderColor} hover:opacity-90`}
+            <span
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold shadow-xs border ${story.valueBadgeBg} ${story.valueBadgeColor} ${story.valueBorderColor}`}
             >
               <Heart className="w-3.5 h-3.5 fill-current opacity-80" />
               Valor: {story.value}
-            </Link>
+            </span>
           </div>
 
           {/* Age range badge Top Right */}
@@ -78,9 +71,7 @@ export const StoryCard: React.FC<StoryCardProps> = ({ story, onOpenColoring }) =
             id={`story-title-${story.id}`}
             className="font-display text-xl sm:text-2xl font-bold text-slate-800 tracking-tight leading-snug group-hover:text-amber-600 transition-colors"
           >
-            <Link to={storyHref} className="hover:underline">
-              {story.title}
-            </Link>
+            {story.title}
           </h3>
 
           <p className="mt-2 text-sm text-slate-600 leading-relaxed line-clamp-3">
@@ -89,8 +80,8 @@ export const StoryCard: React.FC<StoryCardProps> = ({ story, onOpenColoring }) =
 
           {/* Moral badge snippet */}
           <div className="mt-3.5 p-2.5 rounded-xl bg-amber-50/60 border border-amber-200/50 text-xs text-amber-900 flex items-start gap-2">
-            <span className="text-amber-600 font-bold shrink-0">✨ Moraleja:</span>
-            <span className="italic">{story.moralLesson}</span>
+            <span className="text-amber-600 font-bold shrink-0">✨ Virtud:</span>
+            <span className="italic">{story.valueDescription}</span>
           </div>
 
           {/* Native HTML5 & Narration Audio Player */}
@@ -108,15 +99,18 @@ export const StoryCard: React.FC<StoryCardProps> = ({ story, onOpenColoring }) =
 
       {/* Action Buttons Footer */}
       <div className="p-5 pt-0 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <Link
+        {/* Button 1: Leer / Ver Cuento en PDF */}
+        <button
           id={`btn-read-${story.id}`}
-          to={storyHref}
-          className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-600 active:scale-[0.98] text-white font-bold text-sm shadow-xs hover:shadow-md transition-all"
+          type="button"
+          onClick={() => onOpenReader(story)}
+          className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-600 active:scale-[0.98] text-white font-bold text-sm shadow-xs hover:shadow-md transition-all cursor-pointer"
         >
           <BookOpen className="w-4 h-4" />
-          <span>Leer Cuento Completo</span>
-        </Link>
+          <span>Leer Cuento (PDF)</span>
+        </button>
 
+        {/* Button 2: Descargar Dibujos para Colorear (PDF) */}
         <button
           id={`btn-color-${story.id}`}
           type="button"
@@ -124,7 +118,7 @@ export const StoryCard: React.FC<StoryCardProps> = ({ story, onOpenColoring }) =
           className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 active:scale-[0.98] text-white font-bold text-sm shadow-xs hover:shadow-md transition-all cursor-pointer"
         >
           <Palette className="w-4 h-4" />
-          <span>Colorear / Lámina</span>
+          <span>Colorear / PDF</span>
         </button>
       </div>
     </article>

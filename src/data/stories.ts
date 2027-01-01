@@ -14,13 +14,12 @@ export const STORIES: Story[] = [
     readingTime: '5 min de lectura',
     bookType: 'cuento',
     summary: 'El profesor llevó a clase un valioso telescopio dorado antiguo para observar las estrellas. Cuando un desafortunado tropiezo provoca que una pieza se rompa, Mateo se enfrenta al dilema de callar o dar la cara con sinceridad y valentía.',
-    coverImage: '/assets/mateo-telescopio-roto.webp',
+    coverImage: '/assets/mateo-telescopio-roto.jpg',
     pdfUrl: '', // Pendiente del enlace de Google Drive
     coloringPdfUrl: '',
-    audioUrl: '/audio/telescopio-honestidad.mp3',
+    audioUrl: 'https://cdn.freesound.org/previews/573/573381_11861866-lq.mp3',
     audioDuration: '4:20 min',
-    moralLesson: 'Un error accidental le puede ocurrir a cualquiera; lo que define nuestro carácter es reconocerlo con sinceridad de inmediato.',
-    practicalActivity: 'Juego del "Círculo de la Reparación": si algo se rompe o sale mal en casa o clase, practicad en pareja cómo decir primero la verdad en una frase y luego proponer una solución entre todos, terminando con la lámina para colorear de Mateo.',
+    moralLesson: 'Un error accidental le puede ocurrir a cualquiera; lo que define nuestro carácter es tener la honestidad y la valentía de reconocerlo de inmediato.',
     discussionQuestions: [
       '¿Por qué sentimos a veces miedo o un "nudo en la barriga" antes de reconocer un fallo accidental?',
       '¿Qué consecuencias tiene guardar silencio frente a decir la verdad desde el primer momento?',
@@ -73,7 +72,7 @@ export const STORIES: Story[] = [
       title: 'Mateo y el Telescopio',
       characterName: 'Mateo',
       svgId: 'mateo-telescopio',
-      lineartImage: '/assets/colorear_telescopio.webp'
+      lineartImage: '/assets/colorear_telescopio.jpg'
     }
   },
   {
@@ -89,13 +88,12 @@ export const STORIES: Story[] = [
     readingTime: '5 min de lectura',
     bookType: 'cuento',
     summary: 'En una tarde lluviosa dentro del garaje, Leo y Maya descubren una enorme caja de cartón. Lo que para otros sería un simple desecho, para dos amigos inseparables se convierte en la nave estelar más veloz del universo. Juntos aprenderán que el mayor motor de cualquier viaje es confiar el uno en el otro.',
-    coverImage: '/assets/una-mision-para-dos.webp',
+    coverImage: '/assets/una-mision-para-dos.jpg',
     pdfUrl: '',
     coloringPdfUrl: '',
-    audioUrl: '/audio/mision-amistad.mp3',
+    audioUrl: 'https://cdn.freesound.org/previews/416/416632_5121236-lq.mp3',
     audioDuration: '4:20 min',
-    moralLesson: 'Un buen amigo te escucha, valora tus ideas y te ayuda a llegar a lugares que jamás habrías alcanzado solo.',
-    practicalActivity: 'Reto cooperativo "Construimos una nave de cartón": con una caja grande o folios reciclados, cread por parejas un vehículo donde cada niño diseñe una parte y ambos decidan juntos el destino antes de colorear la ficha de Leo y Maya.',
+    moralLesson: 'Un buen amigo no solo te acompaña en el juego: te escucha, valora tus ideas y te ayuda a llegar a lugares que jamás habrías alcanzado solo.',
     discussionQuestions: [
       '¿Qué objeto ordinario transformaron Leo y Maya con su imaginación y trabajo en equipo?',
       '¿Por qué Maya le dijo a Leo que la nave no podía despegar si faltaba uno de los dos pilotos?',
@@ -153,7 +151,7 @@ export const STORIES: Story[] = [
       title: 'Una Misión para Dos: La Nave de Cartón',
       characterName: 'Leo y Maya',
       svgId: 'mision-dos',
-      lineartImage: '/assets/colorear_mision_dos.webp'
+      lineartImage: '/assets/colorear_mision_dos.jpg'
     }
   },
   {
@@ -169,13 +167,12 @@ export const STORIES: Story[] = [
     readingTime: '5 min de lectura',
     bookType: 'cuento',
     summary: 'Mateo no puede esperar ni un segundo: quiere ver la lluvia de estrellas fugaces ya mismo. Su maestro Don Julián le enseñará que la noche tiene sus propios ritmos y que la paciencia es la clave para descubrir los mayores secretos del universo.',
-    coverImage: '/assets/mateo-paciencia-estelar.webp',
+    coverImage: '/assets/mateo-paciencia-estelar.jpg',
     pdfUrl: '',
     coloringPdfUrl: '',
-    audioUrl: '/audio/paciencia-estelar.mp3',
+    audioUrl: 'https://cdn.freesound.org/previews/384/384357_6995663-lq.mp3',
     audioDuration: '4:30 min',
-    moralLesson: 'La paciencia consiste en guardar la calma con serenidad mientras las cosas valiosas van madurando a su ritmo.',
-    practicalActivity: 'Taller "El frasco de la calma estelar": observad durante dos minutos un reloj de arena o un vaso con purpurina mientras respiráis hondo sin hablar, y comentad al terminar qué detalles visteis que con prisas habrían pasado desapercibidos.',
+    moralLesson: 'La paciencia no es sentarse a esperar sin más, sino saber guardar la calma con una sonrisa mientras las cosas maravillosas van madurando.',
     discussionQuestions: [
       '¿Por qué Mateo se sentía tan inquieto y miraba el reloj cada cinco minutos?',
       '¿Qué comparación hizo el maestro entre plantar una semilla y esperar la alineación de las estrellas?',
@@ -233,7 +230,7 @@ export const STORIES: Story[] = [
       title: 'Mateo y el Telescopio Estelar',
       characterName: 'Mateo y Don Julián',
       svgId: 'mateo-telescopio',
-      lineartImage: '/assets/colorear_profesor_telescopio.webp'
+      lineartImage: '/assets/colorear_profesor_telescopio.jpg'
     }
   },
   {
@@ -249,13 +246,12 @@ export const STORIES: Story[] = [
     readingTime: '5 min de lectura',
     bookType: 'cuento',
     summary: 'Lucas, Sofía y Tomás se unen durante el recreo para construir una nave espacial de cartón llamada "Space Explorer". Cuando Tomás se queda cabizbajo sin atreverse a decir qué siente, sus amigos descubrirán que el mapa más importante no viaja a las estrellas, sino al corazón.',
-    coverImage: '/assets/el-mapa-de-los-sentimientos.webp',
+    coverImage: '/assets/el-mapa-de-los-sentimientos.jpg',
     pdfUrl: '',
     coloringPdfUrl: '',
-    audioUrl: '/audio/mapa-empatia.mp3',
+    audioUrl: 'https://cdn.freesound.org/previews/320/320655_5260872-lq.mp3',
     audioDuration: '4:10 min',
-    moralLesson: 'La empatía nos enseña a mirar con los ojos del otro, escuchar con el corazón y acompañar sin juzgar.',
-    practicalActivity: 'Dinámica "Nuestro Mapa de los Sentimientos": dibujad en una cartulina cuatro islas (alegría, tristeza, miedo y calma) y colocad cada mañana o al volver del colegio una pinza con vuestro nombre para practicar la escucha activa.',
+    moralLesson: 'La empatía nos enseña a mirar con los ojos de los demás, escuchar con el corazón y acompañar a quien lo necesita sin juzgar.',
     discussionQuestions: [
       '¿Por qué Tomás guardó silencio cuando los demás estaban tan emocionados jugando?',
       '¿Cómo se dieron cuenta Sofía y Lucas de que su amigo necesitaba apoyo y comprensión?',
@@ -313,7 +309,7 @@ export const STORIES: Story[] = [
       title: 'El Mapa de los Sentimientos y el Cohete',
       characterName: 'Amigos y el Cohete',
       svgId: 'mapa-sentimientos',
-      lineartImage: '/assets/colorear_cohete_patio.webp'
+      lineartImage: '/assets/colorear_cohete_patio.jpg'
     }
   },
   {
@@ -329,13 +325,12 @@ export const STORIES: Story[] = [
     readingTime: '5 min de lectura',
     bookType: 'cuento',
     summary: 'Valerio se sentía el chico más temeroso del pueblo de Brumaluna. Cuando su amiga Elara le propone buscar el legendario Cristal de los Ecos, descubrirá que dentro de su corazón late una valentía inquebrantable guiada por la compasión.',
-    coverImage: '/assets/destello-corazon-valiente.webp',
+    coverImage: '/assets/destello-corazon-valiente.jpg',
     pdfUrl: '',
     coloringPdfUrl: '',
-    audioUrl: '/audio/corazon-valiente.mp3',
+    audioUrl: 'https://cdn.freesound.org/previews/416/416632_5121236-lq.mp3',
     audioDuration: '4:15 min',
-    moralLesson: 'El valor no es ausencia de miedo, sino dar un paso adelante para hacer lo correcto y ayudar a quien lo necesita.',
-    practicalActivity: 'Mural "Mi Escudo de Pequeños Valientes": cada niño dibuja la lámina del Cristal de los Ecos y escribe detrás un miedo pequeño que ya superó (dormir sin luz, hablar en clase o pedir disculpas) para celebrar su avance.',
+    moralLesson: 'El valor no consiste en no tener miedo, sino en hacer lo correcto y vencer nuestros propios temores para ayudar a otro.',
     discussionQuestions: [
       '¿Por qué Valerio pensaba que nunca pondrían su nombre en el Muro de los Héroes?',
       '¿Qué significan las palabras que le dijo Elara en el puente: "El miedo es solo una nube y tú eres el sol"?',
@@ -393,7 +388,7 @@ export const STORIES: Story[] = [
       title: 'El Destello del Corazón Valiente y el Cristal',
       characterName: 'Valerio y Elara',
       svgId: 'ciervo-valiente',
-      lineartImage: '/assets/colorear_corazon_valiente.webp'
+      lineartImage: '/assets/colorear_corazon_valiente.jpg'
     }
   },
   {
@@ -409,13 +404,12 @@ export const STORIES: Story[] = [
     readingTime: '6 min de lectura',
     bookType: 'colorear',
     summary: 'Un entrañable libro ilustrado en blanco y negro para leer y colorear. Recorre la historia y enseñanzas de Jesús de Nazaret: la estrella de Belén, el compartir los panes y peces, y cómo cada pequeño gesto de bondad ilumina el mundo.',
-    coverImage: '/assets/la-luz-de-nazaret.webp',
+    coverImage: '/assets/la-luz-de-nazaret.jpg',
     pdfUrl: '',
     coloringPdfUrl: '',
-    audioUrl: '/audio/luz-nazaret.mp3',
+    audioUrl: 'https://cdn.freesound.org/previews/384/384357_6995663-lq.mp3',
     audioDuration: '5:30 min',
-    moralLesson: 'Todos podemos ser luz para los demás mediante pequeños y grandes gestos diarios de amor y generosidad.',
-    practicalActivity: 'Actividad "La Cesta de los Cinco Panes": recortad cinco corazones de papel y anotad en cada uno un gesto sencillo para compartir en casa o en clase durante la semana (ayudar a recoger, consolar a un amigo o compartir la merienda).',
+    moralLesson: 'Todos podemos ser luz para los demás a través de nuestras pequeñas y grandes acciones de amor y generosidad.',
     discussionQuestions: [
       '¿Qué regalo trajo el niño pequeño que no dudó en compartir con todos?',
       '¿Por qué decía Jesús que lo más valioso no es lo que tienes, sino lo que das?',
@@ -523,7 +517,7 @@ export const STORIES: Story[] = [
       title: 'La Luz de Nazaret (Para Colorear)',
       characterName: 'Jesús de Nazaret',
       svgId: 'luz-nazaret',
-      lineartImage: '/assets/colorear_luz_nazaret.webp'
+      lineartImage: '/assets/colorear_luz_nazaret.jpg'
     }
   },
   {
@@ -539,13 +533,12 @@ export const STORIES: Story[] = [
     readingTime: '5 min de lectura',
     bookType: 'cuento',
     summary: 'Leo y Maya están listos para surcar las estrellas en su nave de cartón cuando descubren que Oliver los observa desde lejos con timidez. Con generosidad de corazón, deciden que la mejor aventura espacial no es para dos, sino para todos.',
-    coverImage: '/assets/una-mision-para-todos.webp',
+    coverImage: '/assets/una-mision-para-todos.jpg',
     pdfUrl: '',
     coloringPdfUrl: '',
-    audioUrl: '/audio/mision-generosidad.mp3',
+    audioUrl: 'https://cdn.freesound.org/previews/268/268822_4486188-lq.mp3',
     audioDuration: '4:15 min',
-    moralLesson: 'Ser generoso es abrir un sitio más en tu juego para que nadie se quede mirando solo desde fuera.',
-    practicalActivity: 'Misión de recreo "Nadie en la valla": durante tres días, cada participante observa quién está solo al empezar el patio o el parque, lo invita a sumarse al juego y lo celebra coloreando juntos la lámina de la flota espacial.',
+    moralLesson: 'Ser generoso es tener un corazón ancho donde siempre quepa un amigo más. Cuando compartes tus juegos y tu alegría, la diversión se multiplica hasta el infinito.',
     discussionQuestions: [
       '¿Cómo se sentía Oliver mirando a Leo y Maya jugar desde la valla del jardín?',
       '¿Qué hicieron Leo y Maya cuando se dieron cuenta de que Oliver estaba solo?',
@@ -603,7 +596,7 @@ export const STORIES: Story[] = [
       title: 'Una Misión para Todos (Para Colorear)',
       characterName: 'Leo, Maya y Oliver',
       svgId: 'mision-dos',
-      lineartImage: '/assets/colorear_mision_todos.webp'
+      lineartImage: '/assets/colorear_mision_todos.jpg'
     }
   }
 ];

@@ -1,7 +1,6 @@
-import express from 'express';
-import type { Request, Response } from 'express';
+import express, { Request, Response } from 'express';
 import { GoogleGenAI } from '@google/genai';
-import fs from 'fs';
+import { createServer as createViteServer } from 'vite';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
@@ -17,20 +16,18 @@ async function startServer() {
 
   app.use(express.json());
 
-  // Initialize server-side GoogleGenAI client only when key is configured
+  // Initialize server-side GoogleGenAI client
   const apiKey = process.env.GEMINI_API_KEY;
-  const ai = apiKey
-    ? new GoogleGenAI({
-        apiKey,
-        httpOptions: {
-          headers: {
-            'User-Agent': 'aistudio-build',
-          },
-        },
-      })
-    : null;
+  const ai = new GoogleGenAI({
+    apiKey: apiKey,
+    httpOptions: {
+      headers: {
+        'User-Agent': 'aistudio-build',
+      },
+    },
+  });
 
-  const SYSTEM_INSTRUCTION = `Eres "Valerio", un cuentacuentos infantil mágico, entrañable, sabio y con un profundo sentido pedagógico para familias, escuelas y niños de 3 a 12 años.
+  const SYSTEM_INSTRUCTION = `Eres "Chispitas", un cuentacuentos infantil mágico, entrañable, sabio y con un profundo sentido pedagógico para familias, escuelas y niños de 3 a 12 años.
 Tu misión es inventar historias conmovedoras, divertidas y educativas centradas en la enseñanza de valores universales:
 - Respeto y convivencia
 - Honestidad y sinceridad
@@ -165,7 +162,7 @@ ${customPrompt ? `• Nota o detalle especial de la familia: ${customPrompt}` : 
         contents = sanitizeGeminiContents([], prompt);
       }
 
-      if (!ai) {
+      if (!apiKey) {
         const fallback = getOfflinePedagogicalStory({ childName, value, ageGroup, theme, customPrompt });
         return res.json({ reply: fallback });
       }
@@ -220,7 +217,7 @@ ${customPrompt ? `• Nota o detalle especial de la familia: ${customPrompt}` : 
         return res.status(400).json({ error: 'Debes proporcionar un mensaje para Valerio.' });
       }
 
-      if (!ai) {
+      if (!apiKey) {
         return res.json({
           reply:
             '¡Hola! Soy Valerio. En este momento el servicio de conexión está en modo local. Puedes pedirme cualquier cuento o duda y te ayudaré encantado.',
@@ -284,350 +281,13 @@ Tu misión es conversar con padres, educadores y niños con suma calidez, respet
 
   app.post('/api/chat', handleValerioChat);
 
-  // ==========================================
-  // Buzón de Sugerencias (/api/suggestions)
-  // ==========================================
-  const RECIPIENT_EMAIL = 'jchurizar@gmail.com';
-
-  interface SuggestionRecord {
-    id: string;
-    name: string;
-    email: string;
-    valueSuggestion: string;
-    message: string;
-    createdAt: string;
-    read: boolean;
-    emailSent: boolean;
-    provider: string;
-  }
-
-  interface MailRelayConfig {
-    web3formsKey?: string;
-    formspreeEndpoint?: string;
-  }
-
-  const resolveWritableDataFile = (filename: string): string => {
-    const projectDataDir = path.join(__dirname, 'data');
-    try {
-      if (!fs.existsSync(projectDataDir)) {
-        fs.mkdirSync(projectDataDir, { recursive: true });
-      }
-      const target = path.join(projectDataDir, filename);
-      if (!fs.existsSync(target)) {
-        fs.writeFileSync(target, filename.includes('config') ? '{}' : '[]', 'utf8');
-      }
-      return target;
-    } catch {
-      const tmpTarget = path.join('/tmp', `cuentos-${filename}`);
-      if (!fs.existsSync(tmpTarget)) {
-        fs.writeFileSync(tmpTarget, filename.includes('config') ? '{}' : '[]', 'utf8');
-      }
-      return tmpTarget;
-    }
-  };
-
-  const suggestionsFilePath = resolveWritableDataFile('suggestions.json');
-  const mailConfigFilePath = resolveWritableDataFile('mail-config.json');
-
-  const readSuggestions = (): SuggestionRecord[] => {
-    try {
-      const raw = fs.readFileSync(suggestionsFilePath, 'utf8');
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  };
-
-  const writeSuggestions = (items: SuggestionRecord[]) => {
-    try {
-      fs.writeFileSync(suggestionsFilePath, JSON.stringify(items, null, 2), 'utf8');
-    } catch (err) {
-      console.warn('No se pudieron persistir sugerencias en disco:', err);
-    }
-  };
-
-  const readMailConfig = (): MailRelayConfig => {
-    try {
-      const raw = fs.readFileSync(mailConfigFilePath, 'utf8');
-      const parsed = JSON.parse(raw);
-      return parsed && typeof parsed === 'object' ? parsed : {};
-    } catch {
-      return {};
-    }
-  };
-
-  const writeMailConfig = (cfg: MailRelayConfig) => {
-    try {
-      fs.writeFileSync(mailConfigFilePath, JSON.stringify(cfg, null, 2), 'utf8');
-    } catch (err) {
-      console.warn('No se pudo guardar configuración de correo:', err);
-    }
-  };
-
-  const getActiveMailProvider = (clientWeb3FormsKey?: string) => {
-    const saved = readMailConfig();
-    const resendKey = process.env.RESEND_API_KEY?.trim();
-    const web3Key =
-      process.env.WEB3FORMS_ACCESS_KEY?.trim() ||
-      saved.web3formsKey?.trim() ||
-      clientWeb3FormsKey?.trim();
-    const formspreeUrl =
-      process.env.FORMSPREE_ENDPOINT?.trim() || saved.formspreeEndpoint?.trim();
-
-    return { resendKey, web3Key, formspreeUrl };
-  };
-
-  const tryForwardEmail = async (payload: {
-    name: string;
-    email: string;
-    valueSuggestion: string;
-    message: string;
-    clientWeb3FormsKey?: string;
-  }): Promise<{ sent: boolean; provider: string }> => {
-    const { resendKey, web3Key, formspreeUrl } = getActiveMailProvider(payload.clientWeb3FormsKey);
-    const subject = `Sugerencia de Cuento Infantil: ${payload.valueSuggestion}`;
-
-    // 1. Resend (si RESEND_API_KEY está configurado)
-    if (resendKey) {
-      try {
-        const resp = await fetch('https://api.resend.com/emails', {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${resendKey}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            from: process.env.RESEND_FROM_EMAIL || 'Cuentos con Valores <onboarding@resend.dev>',
-            to: [RECIPIENT_EMAIL],
-            reply_to: payload.email && payload.email.includes('@') ? payload.email : undefined,
-            subject,
-            text: `Nombre / Escuela: ${payload.name}\nCorreo: ${payload.email || 'No proporcionado'}\nValor sugerido: ${payload.valueSuggestion}\n\nMensaje:\n${payload.message}`,
-          }),
-          signal: AbortSignal.timeout(6000),
-        });
-        if (resp.ok) {
-          return { sent: true, provider: 'resend' };
-        }
-      } catch (err) {
-        console.warn('Resend forwarding failed:', err);
-      }
-    }
-
-    // 2. Formspree (si FORMSPREE_ENDPOINT está configurado)
-    if (formspreeUrl) {
-      try {
-        const resp = await fetch(formspreeUrl, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({
-            name: payload.name,
-            email: payload.email || 'sin-email@cuentosyvalores.es',
-            _replyto: payload.email || undefined,
-            _subject: subject,
-            valor: payload.valueSuggestion,
-            message: payload.message,
-          }),
-          signal: AbortSignal.timeout(6000),
-        });
-        if (resp.ok) {
-          return { sent: true, provider: 'formspree' };
-        }
-      } catch (err) {
-        console.warn('Formspree forwarding failed:', err);
-      }
-    }
-
-    // 3. Web3Forms (si WEB3FORMS_ACCESS_KEY está configurado)
-    if (web3Key) {
-      try {
-        const resp = await fetch('https://api.web3forms.com/submit', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({
-            access_key: web3Key,
-            subject,
-            from_name: payload.name,
-            name: payload.name,
-            email: payload.email || 'sin-email@cuentosyvalores.es',
-            valor: payload.valueSuggestion,
-            message: payload.message,
-          }),
-          signal: AbortSignal.timeout(6000),
-        });
-        const data = await resp.json().catch(() => null);
-        if (resp.ok && data?.success) {
-          return { sent: true, provider: 'web3forms' };
-        }
-      } catch (err) {
-        console.warn('Web3Forms forwarding failed:', err);
-      }
-    }
-
-    // 4. FormSubmit best-effort con timeout estricto de 3.5s (no bloquea si está caído)
-    try {
-      const resp = await fetch(`https://formsubmit.co/ajax/${RECIPIENT_EMAIL}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Origin: process.env.APP_URL || 'https://www.cuentosyvalores.es',
-        },
-        body: JSON.stringify({
-          _subject: subject,
-          _template: 'table',
-          _captcha: 'false',
-          Nombre_o_Escuela: payload.name,
-          Correo_Contacto: payload.email || 'No proporcionado',
-          Valor_Sugerido: payload.valueSuggestion,
-          Mensaje: payload.message,
-        }),
-        signal: AbortSignal.timeout(3500),
-      });
-      const data = await resp.json().catch(() => null);
-      if (resp.ok && (data?.success === true || data?.success === 'true')) {
-        return { sent: true, provider: 'formsubmit' };
-      }
-    } catch {
-      // Silencioso: FormSubmit puede devolver 500 o timeout, la sugerencia ya queda guardada en el buzón
-    }
-
-    return { sent: false, provider: 'inbox' };
-  };
-
-  app.post('/api/suggestions', async (req: Request, res: Response) => {
-    try {
-      const { name, email, valueSuggestion, message, web3formsKey } = req.body || {};
-      const cleanMessage = typeof message === 'string' ? message.trim() : '';
-      const cleanName = typeof name === 'string' && name.trim() ? name.trim() : 'Anónimo';
-      const cleanEmail = typeof email === 'string' ? email.trim() : '';
-      const cleanValue =
-        typeof valueSuggestion === 'string' && valueSuggestion.trim()
-          ? valueSuggestion.trim()
-          : 'General';
-
-      if (!cleanMessage) {
-        return res.status(400).json({ error: 'El mensaje de la sugerencia no puede estar vacío.' });
-      }
-
-      const forwardResult = await tryForwardEmail({
-        name: cleanName,
-        email: cleanEmail,
-        valueSuggestion: cleanValue,
-        message: cleanMessage,
-        clientWeb3FormsKey: typeof web3formsKey === 'string' ? web3formsKey : undefined,
-      });
-
-      const newRecord: SuggestionRecord = {
-        id: `sug-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        name: cleanName,
-        email: cleanEmail,
-        valueSuggestion: cleanValue,
-        message: cleanMessage,
-        createdAt: new Date().toISOString(),
-        read: false,
-        emailSent: forwardResult.sent,
-        provider: forwardResult.provider,
-      };
-
-      const existing = readSuggestions();
-      writeSuggestions([newRecord, ...existing].slice(0, 200));
-
-      return res.status(200).json({
-        success: true,
-        saved: true,
-        emailSent: forwardResult.sent,
-        provider: forwardResult.provider,
-        suggestion: newRecord,
-      });
-    } catch (err) {
-      console.error('Error en POST /api/suggestions:', err);
-      return res.status(500).json({ error: 'No se pudo registrar la sugerencia en este momento.' });
-    }
-  });
-
-  app.get('/api/suggestions', (_req: Request, res: Response) => {
-    const { resendKey, web3Key, formspreeUrl } = getActiveMailProvider();
-    const activeProvider = resendKey
-      ? 'resend'
-      : formspreeUrl
-        ? 'formspree'
-        : web3Key
-          ? 'web3forms'
-          : 'inbox-only';
-
-    return res.json({
-      suggestions: readSuggestions(),
-      emailConfigured: Boolean(resendKey || web3Key || formspreeUrl),
-      provider: activeProvider,
-      recipientEmail: RECIPIENT_EMAIL,
-    });
-  });
-
-  app.patch('/api/suggestions/:id', (req: Request, res: Response) => {
-    const { id } = req.params;
-    const { read } = req.body || {};
-    const items = readSuggestions();
-    const updated = items.map((item) =>
-      item.id === id ? { ...item, read: typeof read === 'boolean' ? read : true } : item
-    );
-    writeSuggestions(updated);
-    return res.json({ success: true });
-  });
-
-  app.delete('/api/suggestions/:id', (req: Request, res: Response) => {
-    const { id } = req.params;
-    const items = readSuggestions().filter((item) => item.id !== id);
-    writeSuggestions(items);
-    return res.json({ success: true });
-  });
-
-  app.post('/api/suggestions/config', (req: Request, res: Response) => {
-    const { web3formsKey, formspreeEndpoint } = req.body || {};
-    const current = readMailConfig();
-    const next: MailRelayConfig = {
-      web3formsKey:
-        typeof web3formsKey === 'string' ? web3formsKey.trim() : current.web3formsKey,
-      formspreeEndpoint:
-        typeof formspreeEndpoint === 'string'
-          ? formspreeEndpoint.trim()
-          : current.formspreeEndpoint,
-    };
-    writeMailConfig(next);
-    return res.json({
-      success: true,
-      emailConfigured: Boolean(
-        process.env.RESEND_API_KEY ||
-          process.env.WEB3FORMS_ACCESS_KEY ||
-          process.env.FORMSPREE_ENDPOINT ||
-          next.web3formsKey ||
-          next.formspreeEndpoint
-      ),
-    });
-  });
-
-  // Serve Vite in development or prerendered static files in production
+  // Serve Vite in development or static files in production
   if (process.env.NODE_ENV === 'production') {
-    const distDir = path.join(__dirname, 'dist');
-    app.use(express.static(distDir, { redirect: false }));
-    app.get('*', (req: Request, res: Response) => {
-      const cleanPath = req.path.replace(/^\/+|\/+$/g, '');
-      const prerenderedFile = cleanPath
-        ? path.join(distDir, cleanPath, 'index.html')
-        : path.join(distDir, 'index.html');
-      if (fs.existsSync(prerenderedFile)) {
-        return res.sendFile(prerenderedFile);
-      }
-      return res.sendFile(path.join(distDir, 'index.html'));
+    app.use(express.static(path.join(__dirname, 'dist')));
+    app.get('*', (_req, res) => {
+      res.sendFile(path.join(__dirname, 'dist', 'index.html'));
     });
   } else {
-    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',

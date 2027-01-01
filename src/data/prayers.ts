@@ -3,12 +3,12 @@ export interface Prayer {
   title: string;
   category: 'dormir' | 'manana' | 'gratitud' | 'familia';
   categoryLabel: string;
-  momentIcon: string;
+  momentIcon: string; // emoji or identifier
   recommendedAge: string;
   subtitle: string;
   lines: string[];
   reflection: string;
-  audioDuration: string;
+  audioDuration?: string;
   bgGradient: string;
   borderColor: string;
   textColor: string;
@@ -28,15 +28,14 @@ export const PRAYERS: Prayer[] = [
       'no me desampares ni de noche ni de día.',
       'Si me dejas solo, ¿qué será de mí?',
       'Ángel de mi guarda, ruega a Dios por mí.',
-      'Guarda mis sueños bajo tu manto de paz,',
-      'y enséñame mañana a querer un poco más.',
+      'Tómame en tus brazos con tierno calor,',
+      'y cuida mis sueños con manto de amor.'
     ],
-    reflection:
-      'Cerrar los ojos sabiendo que alguien nos cuida con cariño convierte la noche en un descanso sereno y lleno de confianza.',
-    audioDuration: '1:00 min',
-    bgGradient: 'from-indigo-900 via-slate-900 to-indigo-950',
+    reflection: 'Antes de cerrar los ojitos, respira hondo: nunca estás solo en la noche. Hay un ángel bueno que vela por tu descanso.',
+    audioDuration: '1:10 min',
+    bgGradient: 'from-indigo-900/90 via-slate-900 to-indigo-950',
     borderColor: 'border-indigo-400/40',
-    textColor: 'text-indigo-100',
+    textColor: 'text-indigo-100'
   },
   {
     id: 'bendicion-de-la-manana',
@@ -44,113 +43,108 @@ export const PRAYERS: Prayer[] = [
     category: 'manana',
     categoryLabel: 'Al despertar',
     momentIcon: '☀️',
-    recommendedAge: '3 - 10 años',
-    subtitle: 'Para empezar el día con alegría, fuerza y buen ánimo',
+    recommendedAge: '3 a 9 años',
+    subtitle: 'Para empezar la jornada con alegría, ganas de aprender y sonreír',
     lines: [
-      'Gracias por la luz de esta nueva mañana,',
-      'por el sol que asoma tras mi ventana.',
-      'Dame ojos atentos para ver lo bueno,',
-      'y un corazón valiente, alegre y sereno.',
-      'Que en casa y en clase sepa compartir,',
-      'y con mis palabras haga sonreír.',
+      'Gracias por la luz que entra a mi ventana,',
+      'gracias por el aire de esta fresca mañana.',
+      'Dame hoy ojos limpios para mirar el bien,',
+      'manos listas que ayuden al amigo también.',
+      'Que juegue con ganas, que aprenda con paz,',
+      'y lleve conmigo la risa y la paz.'
     ],
-    reflection:
-      'Agradecer el nuevo día nada más levantarnos nos ayuda a mirarlo como un regalo lleno de oportunidades para hacer el bien.',
+    reflection: 'Cada mañana es una hoja en blanco de aventuras. Saludar al nuevo día con gratitud llena el corazón de luz.',
     audioDuration: '1:05 min',
-    bgGradient: 'from-amber-700 via-orange-700 to-amber-900',
-    borderColor: 'border-amber-400/40',
-    textColor: 'text-amber-50',
+    bgGradient: 'from-amber-500/90 via-orange-500 to-amber-600',
+    borderColor: 'border-amber-300/40',
+    textColor: 'text-amber-50'
   },
   {
     id: 'gratitud-en-la-mesa',
-    title: 'Bendición en la Mesa',
+    title: 'Gracias por los Alimentos',
     category: 'gratitud',
-    categoryLabel: 'En la mesa y gratitud',
-    momentIcon: '🍞',
-    recommendedAge: 'Para toda la familia',
-    subtitle: 'Para dar gracias antes de comer por el alimento y quienes lo preparan',
+    categoryLabel: 'En la mesa',
+    momentIcon: '🥖',
+    recommendedAge: 'Todas las edades',
+    subtitle: 'Agradecer el plato en la mesa y pensar en quienes lo prepararon',
     lines: [
-      'Gracias por el pan y por este alimento,',
-      'fruto de la tierra, del sol y del viento.',
-      'Gracias por las manos que lo han cocinado,',
-      'y por la familia que hoy está a mi lado.',
-      'Que nunca nos falte mesa compartida,',
-      'ni un gesto sincero de amor en la vida.',
+      'Bendice, Señor, el pan que nos das,',
+      'la mesa redonda donde reina la paz.',
+      'Bendice las manos que con gran cariño,',
+      'cocinan los frutos que nutren al niño.',
+      'Y dale a quien pasa hambre o dolor,',
+      'un plato caliente y abrigo de amor.'
     ],
-    reflection:
-      'Dar gracias antes de comer nos recuerda que cada plato es fruto del esfuerzo y del cariño de muchas personas.',
+    reflection: 'La comida sabe mucho más rica cuando antes nos miramos a los ojos y agradecemos tenerla juntos.',
     audioDuration: '0:55 min',
-    bgGradient: 'from-emerald-800 via-teal-800 to-emerald-950',
+    bgGradient: 'from-emerald-700/90 via-teal-800 to-emerald-900',
     borderColor: 'border-emerald-400/40',
-    textColor: 'text-emerald-50',
+    textColor: 'text-emerald-50'
   },
   {
     id: 'oracion-por-la-familia',
-    title: 'Oración por mi Familia',
+    title: 'Protege a Quienes Amo',
     category: 'familia',
-    categoryLabel: 'Por la familia',
-    momentIcon: '🏡',
-    recommendedAge: '4 - 12 años',
-    subtitle: 'Para pedir unión, paciencia y ternura en nuestro hogar',
+    categoryLabel: 'Por la familia y amigos',
+    momentIcon: '❤️',
+    recommendedAge: '4 a 10 años',
+    subtitle: 'Un abrazo en oración por los abuelos, papás, hermanos y amigos',
     lines: [
-      'Cuida de mi casa y de quien vive en ella,',
-      'que brille el cariño como una gran estrella.',
-      'Ayúdame a escuchar cuando alguien me hable,',
-      'a pedir perdón y a ser más amable.',
-      'Bendice a mis padres, hermanos y abuelos,',
-      'que nuestro hogar sea un trocito de cielo.',
+      'Cuida a mis papás que trabajan con esmero,',
+      'a mis abuelitos a quienes tanto quiero.',
+      'Si alguno está triste o le duele la espalda,',
+      'cúbrelo suave con tu alegre falda.',
+      'Haz que en nuestra casa no falte el perdón,',
+      'y que siempre reine la unión y el perdón.'
     ],
-    reflection:
-      'La familia crece en alegría cuando practicamos la escucha, el perdón rápido y las palabras amables cada día.',
-    audioDuration: '1:10 min',
-    bgGradient: 'from-rose-800 via-pink-900 to-rose-950',
-    borderColor: 'border-rose-400/40',
-    textColor: 'text-rose-50',
+    reflection: 'Pensar con ternura en las personas que nos quieren es la mejor forma de abrazarlas con el corazón.',
+    audioDuration: '1:15 min',
+    bgGradient: 'from-rose-800/90 via-pink-900 to-purple-950',
+    borderColor: 'border-rose-300/40',
+    textColor: 'text-rose-100'
   },
   {
     id: 'estrellita-de-la-calma',
-    title: 'Estrellita de la Calma',
+    title: 'Estrellita de la Paz',
     category: 'dormir',
-    categoryLabel: 'Al ir a dormir',
+    categoryLabel: 'Para calmar los temores',
     momentIcon: '✨',
-    recommendedAge: '3 - 8 años',
-    subtitle: 'Para soltar los nervios del día y dormir en paz',
+    recommendedAge: '3 a 8 años',
+    subtitle: 'Para cuando da un poco de miedo la oscuridad o hay tormenta',
     lines: [
-      'Ya se apaga el ruido, llega el silencio,',
-      'todo lo vivido hoy lo agradezco.',
-      'Si me equivoqué, mañana aprendo más,',
-      'y dejo mis miedos dormidos atrás.',
-      'Brilla en lo alto una estrella serena,',
-      'llenando mi cuarto de calma muy buena.',
+      'Si la noche es oscura y ruge el canal,',
+      'sé tú mi lucecita, mi guardia leal.',
+      'Se van los temores, se apaga el pesar,',
+      'mi cama es un barco dispuesto a soñar.',
+      'Bajo las estrellas descanso feliz,',
+      'hasta que el lucero me dé un buen cariz.'
     ],
-    reflection:
-      'Respira hondo tres veces antes de dormir: cada error de hoy es una semilla para hacerlo mejor mañana.',
+    reflection: 'El miedo se hace chiquitito cuando encendemos una sonrisa y recordamos que siempre estamos protegidos.',
     audioDuration: '1:00 min',
-    bgGradient: 'from-sky-900 via-indigo-900 to-slate-950',
+    bgGradient: 'from-sky-900/90 via-blue-950 to-indigo-950',
     borderColor: 'border-sky-400/40',
-    textColor: 'text-sky-50',
+    textColor: 'text-sky-100'
   },
   {
     id: 'corazon-generoso',
-    title: 'Oración del Corazón Generoso',
+    title: 'Pequeñas Manos que Comparten',
     category: 'gratitud',
-    categoryLabel: 'En la mesa y gratitud',
-    momentIcon: '🕊️',
-    recommendedAge: '5 - 12 años',
-    subtitle: 'Para aprender a compartir y consolar en el recreo y catequesis',
+    categoryLabel: 'Sembrando bondad',
+    momentIcon: '🌱',
+    recommendedAge: '5 a 10 años',
+    subtitle: 'Para recordar compartir nuestros juguetes y ayudar a los demás',
     lines: [
-      'Dame un corazón ancho y sin rencor,',
-      'que mire al que está solo con mucho amor.',
-      'Si veo en el patio un amigo triste,',
-      'ayúdame a ofrecerle la paz que me diste.',
+      'Señor, hazme un niño alegre y sincero,',
+      'que no guarde todo para mí primero.',
+      'Si un amigo llora en el recreo escolar,',
+      'dame una palabra que lo haga calmar.',
       'Que donde haya enfados yo ponga sonrisas,',
-      'y vuele la envidia como suave brisa.',
+      'y vuele la envidia como suave brisa.'
     ],
-    reflection:
-      'Compartir lo que tenemos no nos quita nada: multiplica las risas y nos hace tener amigos de verdad.',
+    reflection: 'Compartir lo que tenemos no nos quita nada: multiplica las risas y nos hace tener amigos de verdad.',
     audioDuration: '1:05 min',
     bgGradient: 'from-amber-700/90 via-yellow-800 to-stone-900',
     borderColor: 'border-amber-400/40',
-    textColor: 'text-amber-100',
-  },
+    textColor: 'text-amber-100'
+  }
 ];
